@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vishal Kotari</title>
+<meta name="claude:search" content="Personal portfolio of Sri Vishal Kotari, a data engineer working on healthcare payer data and AI tools on Google Cloud. A dark teal and violet single page with a live simulation of members flowing through attribution rules into organization clusters with an ask a question mode that shows a router, module agents and a main agent, an interactive example of a multi agent data chatbot, work experience, AI projects, skills and contact details. Similar to a developer or data engineer portfolio.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/*
+  Design plan.
+  Subject: attribution, assigning every member to a provider and organization.
+  Layout: left aligned. Big statement, then one live simulation of members flowing through attribution rules into organizations, then editorial sections with the heading in a left column.
+  Color: spruce ground, mint grey for unassigned dots, lilac for assigned. One accent only.
+  Type: Familjen Grotesk for display, Instrument Sans for text, JetBrains Mono only where code appears.
+  Memorable thing: the attribution simulation, with reassignments between organizations and an ask a question mode. Everything else stays quiet.
+*/
+:root{
+  --bg:#0D1F24; --surface:#132B32; --line:#26444D; --fg:#E8F0EE; --muted:#8DA9AF;
+  --accent:#B7A4FF; --accent-ink:#140C33; --code-bg:#0A181C; --ok:#86D9B0; --idle:#5F7F86;
+  --display:"Familjen Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#EDF3F2; --surface:#FFFFFF; --line:#CBDAD8; --fg:#0D1F24; --muted:#4C6870;
+    --accent:#5A3FD0; --accent-ink:#FFFFFF; --code-bg:#E3ECEA; --ok:#1C7A55; --idle:#9DB3B7;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#EDF3F2; --surface:#FFFFFF; --line:#CBDAD8; --fg:#0D1F24; --muted:#4C6870;
+  --accent:#5A3FD0; --accent-ink:#FFFFFF; --code-bg:#E3ECEA; --ok:#1C7A55; --idle:#9DB3B7;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:400 1rem/1.65 var(--body);
+  padding-block:0 3rem;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap{max-width:960px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+p{margin:0 0 1rem;max-width:65ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h3{font-size:1.15rem;font-weight:600;line-height:1.3}
+b,strong{font-weight:600}
+.muted{color:var(--muted)}
+
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1.5rem;padding:1.25rem 0}
+.bar b{font:700 1.1rem var(--display);letter-spacing:-.01em}
+.bar nav{display:flex;flex-wrap:wrap;gap:.25rem 1.4rem}
+.bar nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
+.bar nav a:hover{color:var(--fg)}
+
+.hero{padding:1.5rem 0 1.75rem}
+h1{font-size:clamp(2.2rem,5.4vw,3.8rem);font-weight:700;line-height:1.02;letter-spacing:-.035em;max-width:15em;margin-bottom:1.1rem}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-bottom:1.25rem;max-width:56ch}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 1.25rem;border-radius:999px;border:1px solid var(--line);text-decoration:none;font:500 1rem var(--body);background:transparent;color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.main:hover{filter:brightness(1.06)}
+
+.atlas{margin:0 0 1rem}
+#field{display:block;width:100%;height:clamp(300px,44vw,440px);border-block:1px solid var(--line);touch-action:pan-y}
+.atlas figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1.5rem;padding-top:.75rem;color:var(--muted);font-size:.9rem}
+.atlas figcaption span{max-width:60ch}
+.atlas .btn{min-height:40px;font-size:.9rem}
+.atlas .btns{display:flex;flex-wrap:wrap;gap:.5rem}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:disabled:hover{border-color:var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.demo{padding:3rem 0}
+.demo h2,.sec h2{font:600 1.5rem/1.2 var(--display);letter-spacing:-.015em;margin:0 0 .75rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:1.25rem}
+.tabs{display:flex;flex-wrap:wrap;gap:0 1.75rem;padding:0 1.25rem;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:.95rem 0 .8rem;color:var(--muted);font:500 .95rem var(--body);cursor:pointer}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.body{padding:1.5rem 1.25rem;min-width:0}
+.q{font:600 1.2rem/1.35 var(--display);margin:0 0 1.25rem;max-width:40ch}
+.facts{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.6rem 1rem;margin:0 0 1.25rem}
+.facts dt{color:var(--muted);font-size:.9rem;padding-top:.15rem}
+.facts dd{margin:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{font-size:.85rem;padding:.15rem .65rem;border:1px solid var(--line);border-radius:4px}
+.cap{font-size:.85rem;color:var(--muted);margin:0 0 .4rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:1rem;overflow-x:auto;font:400 .85rem/1.6 var(--mono);color:var(--fg)}
+pre code{font:inherit}
+.note{font-size:.9rem;color:var(--muted);margin:1rem 0 0}
+.note b{color:var(--ok)}
+
+.sec{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:1rem 2.5rem;padding:3rem 0;border-top:1px solid var(--line)}
+.sec>h2{margin:0}
+.sec-body{min-width:0}
+.job{margin-bottom:2.5rem}
+.job:last-child{margin-bottom:0}
+.when{color:var(--muted);font-size:.9rem;margin:0 0 .35rem}
+.job ul{margin:.75rem 0 0;padding-left:1.1rem;max-width:68ch}
+.job li{margin-bottom:.45rem;padding-left:.2rem}
+.job li::marker{color:var(--muted)}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,11rem);gap:1rem 2rem;padding:1.75rem 0;border-top:1px solid var(--line)}
+.proj:first-of-type{border-top:0;padding-top:.75rem}
+.proj p{margin:.5rem 0 0}
+.metric{font:700 2.2rem/1 var(--display);letter-spacing:-.03em;color:var(--accent)}
+.metric small{display:block;font:400 .85rem/1.4 var(--body);letter-spacing:0;color:var(--muted);margin-top:.5rem}
+.proj .links{margin:.9rem 0 0}
+.link{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.flow{list-style:none;counter-reset:s;display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:1.1rem 0 0}
+.flow li{counter-increment:s;display:flex;align-items:center;gap:.5rem;font-size:.9rem;padding:.25rem .7rem;border:1px solid var(--line);border-radius:4px}
+.flow li::before{content:counter(s);color:var(--accent);font:400 .8rem var(--mono)}
+.flow li.opt{border-style:dashed;color:var(--muted)}
+.proj .note{margin:.6rem 0 0}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.75rem 2rem;margin:0}
+.skills dt{font:600 1rem var(--display);margin-bottom:.3rem}
+.skills dd{margin:0;color:var(--muted)}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:0 0 1.25rem}
+.mail code{font:400 1rem var(--mono);padding:.55rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}
+footer{padding-top:2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+
+@media (max-width:720px){
+  .hero{padding-top:1rem}
+  .sec{grid-template-columns:minmax(0,1fr);gap:.5rem}
+  .proj{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:minmax(0,1fr);gap:.25rem}
+  .facts dd{margin-bottom:.6rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="bar">
+    <b>Vishal Kotari</b>
+    <nav aria-label="Sections">
+      <a href="#demo">Ask the data</a>
+      <a href="#work">Work</a>
+      <a href="#projects">AI projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>I maintain attribution for 22 million members and build the AI that explains it.</h1>
+      <p class="lede">I'm Sri Vishal Kotari, a data engineer at EXL Service working with Aetna on a value based care platform on Google Cloud. I hold an MS in Computer Science from Lawrence Technological University.</p>
+      <div class="actions">
+        <a class="btn main" href="#demo">See how the chatbot answers</a>
+        <a class="btn" href="Sri_Vishal_Kotari_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <a class="btn" href="https://www.linkedin.com/in/srivishalkotari/">LinkedIn</a>
+        <a class="btn" href="https://github.com/vishal9640">GitHub</a>
+      </div>
+    </div>
+
+    <figure class="atlas">
+      <canvas id="field" role="img" aria-label="Animation of 880 dots, each standing for about 25,000 members. Members enter on the left, pass the attribution rules, and settle into six organization clusters."></canvas>
+      <figcaption>
+        <span>Each dot stands for about 25,000 of the 22 million members. Members enter on the left, pass the attribution rules, and land with an organization. Hover a cluster to see its size. Counts and layout are illustrative.</span>
+        <span class="btns"><button class="btn" id="ask" type="button">Ask a question</button><button class="btn" id="replay" type="button">Run attribution again</button></span>
+        <span class="sr" id="fieldnote" aria-live="polite"></span>
+      </figcaption>
+    </figure>
+
+    <div class="demo" id="demo">
+      <h2>Ask the attribution data</h2>
+      <p class="muted">The chatbot I enhanced is a multi agent system built with Google ADK. A router sends each question to the module agent that owns that attribution module, each module agent reads its own BigQuery tables, documentation, and GitHub code, and a main agent combines their results into one answer. Business users get answers without waiting on an engineer. Pick a question to see the pattern. Table and file names below are generic stand-ins, not real ones.</p>
+      <ol class="flow" aria-label="How a question travels">
+        <li>Router picks the module agents</li>
+        <li>Each module agent reads its tables, docs, and code</li>
+        <li>Main agent combines the results</li>
+      </ol>
+      <p class="note">Module agents run on Gemini 3.8. Gemini 3.5 handles routing.</p>
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Example questions">
+          <button class="tab" role="tab" id="tab-0" aria-selected="true" aria-controls="panel" type="button">Attribution logic</button>
+          <button class="tab" role="tab" id="tab-1" aria-selected="false" aria-controls="panel" type="button" tabindex="-1">Member data</button>
+          <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel" type="button" tabindex="-1">Org analytics</button>
+        </div>
+        <div class="body" id="panel" role="tabpanel" aria-labelledby="tab-0" aria-live="polite">
+          <p class="q" id="q">How does the attribution module decide which provider a member belongs to?</p>
+          <dl class="facts">
+            <dt>Reads</dt>
+            <dd><div class="chips" id="reads"><span class="chip">Documentation in GCS</span><span class="chip">Code in GitHub</span></div></dd>
+            <dt>Returns</dt>
+            <dd id="returns">A plain language explanation of the rule, with the document section and the code that applies it, so an analyst gets the logic without opening a ticket.</dd>
+          </dl>
+          <p class="cap" id="cap">Sources cited</p>
+          <pre><code id="code">docs/&lt;module&gt;/attribution-rules.md   (provider selection section)
+src/&lt;module&gt;/attribution.py          (function that applies the rule)</code></pre>
+          <p class="note"><b>85% faster and more accurate</b> after I tuned the chatbot's SQL retrieval with SQLGlot.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="sec" id="work">
+      <h2>Work</h2>
+      <div class="sec-body">
+        <div class="job">
+          <p class="when">July 2026 to present</p>
+          <h3>Data Engineer, EXL Service</h3>
+          <p class="muted" style="margin:.15rem 0 0">Client: Aetna. VBC member attribution platform.</p>
+          <ul>
+            <li>Maintain the process that assigns patients to doctors and organizations, keeping <strong>Airflow</strong> pipelines and <strong>BigQuery</strong> tables running reliably for <strong>22 million</strong> members.</li>
+            <li>Support the member assignment and module level research pages that business users rely on to review attribution results.</li>
+            <li>Enhanced the multi agent <strong>Google ADK</strong> chatbot: a router on <strong>Gemini 3.5</strong> sends each question to a module agent on <strong>Gemini 3.8</strong>, which reads that module's BigQuery tables, documentation, and GitHub code, and a main agent combines the results. Teams get attribution logic, member lifecycle, and org analytics on demand.</li>
+            <li>Tuned the chatbot's SQL retrieval with <strong>SQLGlot</strong>, making answers <strong>85%</strong> faster and more accurate.</li>
+            <li>Built a workflow that reads <strong>Jira</strong> tickets and <strong>Git</strong> PRs and updates the documentation in <strong>GCS</strong> automatically, removing manual doc updates after each release.</li>
+            <li>Created an impact analysis workflow that turns a Jira ticket into a list of files to change before development starts.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <p class="when">Aug 2025 to Dec 2025</p>
+          <h3>AI / ML Engineer, graduate research</h3>
+          <p class="muted" style="margin:.15rem 0 0">Lawrence Technological University, Southfield, MI</p>
+          <ul>
+            <li>Built a <strong>RAG</strong> pipeline that compares resumes against job descriptions and produces structured, ATS style scores.</li>
+            <li>Wrote <strong>LangGraph</strong> and <strong>FastAPI</strong> agent workflows for multi step reasoning, with citations backing every score.</li>
+            <li>Set up <strong>Chroma</strong> embeddings for semantic retrieval, tuning prompts and chunking to improve precision and latency.</li>
+            <li>Designed <strong>PostgreSQL</strong> schemas for scoring traces and evaluation tracking, and shipped the services in <strong>Docker</strong> on AWS EC2.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <p class="when">2019 to 2025</p>
+          <h3>Education</h3>
+          <p style="margin:.4rem 0 0">MS, Computer Science. Lawrence Technological University, Jan 2024 to Dec 2025. CGPA 3.54/4.0.</p>
+          <p class="muted" style="margin:.25rem 0 0">B.Tech, Computer Science. DRK Institute of Science and Technology, Hyderabad, India, Aug 2019 to Jul 2023.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="projects">
+      <h2>AI projects</h2>
+      <div class="sec-body">
+        <p class="muted">Code for the first two is public on GitHub.</p>
+        <div class="proj">
+          <div>
+            <h3>Multi agent resume screener</h3>
+            <p>A local first tool that scores a resume against a job description and shows its evidence. A <strong>LangGraph</strong> workflow retrieves job description chunks from <strong>Chroma</strong>, scores five weighted dimensions with models served by <strong>Ollama</strong>, and requires every score to quote both documents or flag the evidence as missing. Full runs add gap analysis, bullet rewrites that are suggested and never applied automatically, and interview questions. <strong>FastAPI</strong> and <strong>Streamlit</strong> sit on top, and <strong>PostgreSQL</strong> keeps run logs.</p>
+            <ol class="flow" aria-label="Steps of a scoring run">
+              <li>Retrieve evidence</li>
+              <li>Score five dimensions</li>
+              <li>Decide the match level</li>
+              <li class="opt">Find gaps</li>
+              <li class="opt">Suggest rewrites</li>
+              <li class="opt">Write interview questions</li>
+            </ol>
+            <p class="note">Fast runs stop after the decision. Full runs add the dashed steps.</p>
+            <p class="links"><a class="link" href="https://github.com/vishal9640/Multi-Agent-Resume-Screener">View code on GitHub</a></p>
+          </div>
+          <div class="metric">5<small>weighted dimensions, each scored with quoted evidence</small></div>
+        </div>
+        <div class="proj">
+          <div>
+            <h3>Reinforcement learning for SDN routing</h3>
+            <p>A <strong>DDPG</strong> agent that tunes link weights on a software defined network. It reads link utilization, delay, and throughput from a <strong>Ryu</strong> controller's REST API in a <strong>Mininet</strong> emulation, then posts new weights back. An <strong>imitation learning</strong> step pretrains the actor from expert demonstrations, and an offline replay environment lets training run without a live network. This is a research prototype, and the repository documents the setup, dataset creation, and training steps.</p>
+            <p class="links"><a class="link" href="https://github.com/vishal9640/Deep-Reinforcement-Learning-for-SDN-Routing-">View code on GitHub</a></p>
+          </div>
+          <div class="metric">DDPG<small>actor pretrained from expert demonstrations</small></div>
+        </div>
+        <div class="proj">
+          <div>
+            <h3>Phishing detection that learns from attacks</h3>
+            <p>Fine tuned <strong>DistilBERT</strong> with active learning and adversarial retraining, cutting false negatives on real email data. An automated red teaming pipeline built with <strong>LangChain</strong> and <strong>Ollama</strong> simulates prompt injection and zero day attacks to harden the model, and a <strong>FastAPI</strong> service serves it with input validation. Precision, recall, F1, and drift guide each retraining round.</p>
+          </div>
+          <div class="metric">89% to 97%<small>accuracy after adversarial retraining</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="skills">
+      <h2>Skills</h2>
+      <div class="sec-body">
+        <dl class="skills">
+          <div><dt>Languages</dt><dd>Python (NumPy, Pandas, Scikit-Learn), SQL</dd></div>
+          <div><dt>GCP and data</dt><dd>BigQuery, Spanner, Airflow, Cloud Storage, Google ADK, PostgreSQL, Chroma</dd></div>
+          <div><dt>LLMs and GenAI</dt><dd>RAG, multi agent orchestration, LangChain, LangGraph, Gemini, prompt engineering, vector databases, Ollama, Transformers</dd></div>
+          <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, Hugging Face, model evaluation, feature engineering, reinforcement learning (DDPG), imitation learning</dd></div>
+          <div><dt>Engineering</dt><dd>FastAPI, Streamlit, Docker, Git, Jira, Linux, AWS</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="contact">
+      <h2>Contact</h2>
+      <div class="sec-body">
+        <p>I'm open to data engineering and applied AI roles. Email is the fastest way to reach me.</p>
+        <div class="mail">
+          <code id="email">kotarisrivishal9@gmail.com</code>
+          <button class="btn" id="copy" type="button">Copy email</button>
+          <span class="muted" id="copied" role="status" aria-live="polite"></span>
+        </div>
+        <div class="actions">
+          <a class="btn" href="Sri_Vishal_Kotari_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          <a class="btn" href="https://www.linkedin.com/in/srivishalkotari/">linkedin.com/in/srivishalkotari</a>
+          <a class="btn" href="https://github.com/vishal9640">github.com/vishal9640</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Based in Massachusetts. Built by Vishal Kotari, 2026.</footer>
+</div>
+
+<script>
+(function(){
+  var data=[
+    {q:"How does the attribution module decide which provider a member belongs to?",
+     reads:["Documentation in GCS","Code in GitHub"],
+     returns:"A plain language explanation of the rule, with the document section and the code that applies it, so an analyst gets the logic without opening a ticket.",
+     cap:"Sources cited",
+     code:"docs/<module>/attribution-rules.md   (provider selection section)\nsrc/<module>/attribution.py          (function that applies the rule)"},
+    {q:"Show this member's attribution at each module level, newest cycle first.",
+     reads:["BigQuery tables"],
+     returns:"The provider and organization assigned at each module level, ordered by cycle, ready to read or export.",
+     cap:"Query it runs",
+     code:"SELECT module_level, provider_id, org_id, cycle\nFROM attribution.member_assignments\nWHERE member_id = @member_id\nORDER BY cycle DESC, module_level;"},
+    {q:"How many members are attributed to each organization this cycle?",
+     reads:["BigQuery tables"],
+     returns:"A ranked count of attributed members per organization for the current cycle.",
+     cap:"Query it runs",
+     code:"SELECT org_id, COUNT(DISTINCT member_id) AS members\nFROM attribution.member_assignments\nWHERE cycle = @current_cycle\nGROUP BY org_id\nORDER BY members DESC;"}
+  ];
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var panel=document.getElementById("panel");
+  function show(i){
+    var d=data[i];
+    tabs.forEach(function(t,n){
+      var on=n===i;
+      t.setAttribute("aria-selected",on?"true":"false");
+      t.tabIndex=on?0:-1;
+    });
+    panel.setAttribute("aria-labelledby","tab-"+i);
+    document.getElementById("q").textContent=d.q;
+    document.getElementById("returns").textContent=d.returns;
+    document.getElementById("cap").textContent=d.cap;
+    document.getElementById("code").textContent=d.code;
+    var r=document.getElementById("reads");
+    r.textContent="";
+    d.reads.forEach(function(x){
+      var s=document.createElement("span");
+      s.className="chip";
+      s.textContent=x;
+      r.appendChild(s);
+    });
+  }
+  tabs.forEach(function(t,n){
+    t.addEventListener("click",function(){show(n)});
+    t.addEventListener("keydown",function(e){
+      var k=e.key,m=-1;
+      if(k==="ArrowRight")m=(n+1)%tabs.length;
+      else if(k==="ArrowLeft")m=(n+tabs.length-1)%tabs.length;
+      if(m>=0){e.preventDefault();show(m);tabs[m].focus()}
+    });
+  });
+
+  var btn=document.getElementById("copy"),out=document.getElementById("copied"),mail=document.getElementById("email");
+  btn.addEventListener("click",function(){
+    function done(msg){out.textContent=msg;setTimeout(function(){out.textContent=""},2500)}
+    function select(){
+      var r=document.createRange();r.selectNodeContents(mail);
+      var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+      done("Press copy on your keyboard");
+    }
+    try{
+      navigator.clipboard.writeText(mail.textContent).then(function(){done("Copied")},select);
+    }catch(e){select()}
+  });
+})();
+
+(function(){
+  var cv=document.getElementById("field");
+  if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext("2d");
+  var note=document.getElementById("fieldnote");
+  var askBtn=document.getElementById("ask"),replay=document.getElementById("replay");
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var SIZES=[260,190,150,110,90,80];
+  var NAMES=["Org A","Org B","Org C","Org D","Org E","Org F"];
+  var ANCH=[[.42,.36],[.70,.32],[.91,.38],[.36,.78],[.62,.74],[.86,.82]];
+  var QUESTIONS=["Why did a member move to a different provider?","How many members does each organization have?","Which tables feed the member assignment?"];
+  var BODY='"Instrument Sans","Segoe UI",system-ui,sans-serif';
+  var TR=8,Q_END=6.6;
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function clamp01(x){return x<0?0:x>1?1:x}
+  function ss(x){x=clamp01(x);return x*x*(3-2*x)}
+  function ioc(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
+  function bz(a,b,c,d,u){var v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d}
+  function hex(h){
+    h=(h||"").trim();
+    if(h.charAt(0)!=="#")return null;
+    if(h.length===4)h="#"+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];
+    return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];
+  }
+  function rgba(c,a){return "rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+clamp01(a).toFixed(3)+")"}
+  function mixc(a,b,m){return [a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m]}
+
+  var C={idle:[95,127,134],org:[183,164,255],fg:[232,240,238],surf:[19,43,50],line:[38,68,77],muted:[141,169,175]};
+  function readColors(){
+    var cs=getComputedStyle(document.documentElement);
+    [["idle","--idle"],["org","--accent"],["fg","--fg"],["surf","--surface"],["line","--line"],["muted","--muted"]].forEach(function(p){
+      var v=hex(cs.getPropertyValue(p[1]));
+      if(v)C[p[0]]=v;
+    });
+  }
+
+  var rand=rng(22),dots=[],counts=SIZES.slice();
+  var t=0,last=0,W=1,H=1,dpr=1,scale=1,gateX=0,dr=2,RAD=[0,0,0,0,0,0];
+  var ptr=null,raf=0,visible=true,churnAt=9,q=null,qi=0;
+  var focus=[1,1,1,1,1,1],glow=[0,0,0,0,0,0];
+
+  function mk(k){
+    return {k:k,a:rand()*6.2832,u:Math.sqrt(rand()),p0:rand()*6.2832,om:.25+rand()*.5,amp:.7+rand()*1.3,sh:rand(),
+      st:0,typ:0,t0:0,dur:3,fx0:0,fy0:0,arc:0,vis:1,m:0,x:0,y:0,ox:0,oy:0,tx:0,ty:0,
+      tr:new Float32Array(TR*2),th:0,tn:0};
+  }
+  SIZES.forEach(function(n,k){for(var i=0;i<n;i++)dots.push(mk(k))});
+
+  function target(d){
+    var an=ANCH[d.k];
+    d.tx=an[0]*W+Math.cos(d.a)*RAD[d.k]*d.u;
+    d.ty=an[1]*H+Math.sin(d.a)*RAD[d.k]*d.u;
+  }
+  function spawn(d,delay,fade){
+    d.st=0;d.typ=0;d.fx0=.015+rand()*.085;d.fy0=.05+rand()*.8;
+    d.t0=t+delay;d.m=0;d.tn=0;d.vis=fade?0:1;
+  }
+  function land(d){d.st=2;d.m=1;d.vis=1;d.tn=0}
+  function resetAll(){
+    var k=0,left=SIZES[0];
+    for(var i=0;i<dots.length;i++){
+      var d=dots[i];
+      if(left===0){k++;left=SIZES[k]}
+      left--;d.k=k;d.ox=0;d.oy=0;target(d);
+      if(reduce)land(d);else spawn(d,rand()*3.8,false);
+    }
+    counts=SIZES.slice();
+    churnAt=t+9;
+    cancelQ();
+  }
+
+  function pickCluster(excl){
+    var tot=0,k,r;
+    for(k=0;k<6;k++)if(k!==excl)tot+=SIZES[k];
+    r=Math.random()*tot;
+    for(k=0;k<6;k++){if(k===excl)continue;r-=SIZES[k];if(r<=0)return k}
+    return 0;
+  }
+  function churn(){
+    var d=null,n,c;
+    for(n=0;n<40;n++){c=dots[(Math.random()*dots.length)|0];if(c.st===2){d=c;break}}
+    if(!d)return;
+    if(Math.random()<.2){counts[d.k]--;d.st=3;d.t0=t;d.dur=.8;return}
+    var j=pickCluster(d.k);
+    counts[d.k]--;counts[j]++;
+    d.fx0=d.x/W;d.fy0=d.y/H;d.k=j;target(d);
+    d.typ=1;d.st=1;d.t0=t;d.dur=1.3+Math.random()*.6;d.m=1;d.tn=0;
+    d.arc=((d.y+d.ty)/2>H*.5?1:-1)*(.1+Math.abs(d.tx-d.x)/W*.2);
+  }
+
+  function ask(){
+    if(q||reduce)return;
+    var order=[0,1,2,3,4,5].sort(function(){return Math.random()-.5}).slice(0,3);
+    var on=[false,false,false,false,false,false];
+    order.forEach(function(k){on[k]=true});
+    q={t0:t,sel:order,on:on,text:QUESTIONS[qi++%QUESTIONS.length],msg:""};
+    if(askBtn)askBtn.disabled=true;
+    go();
+  }
+  function cancelQ(){
+    q=null;
+    if(askBtn)askBtn.disabled=false;
+    if(note)note.textContent="";
+  }
+
+  function layout(){
+    var r=cv.getBoundingClientRect();
+    W=Math.max(1,r.width);H=Math.max(1,r.height);
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    scale=Math.max(.6,Math.min(1,W/900));
+    dr=Math.max(1.3,2.2*Math.sqrt(scale));
+    gateX=W*.2;
+    for(var k=0;k<6;k++)RAD[k]=2.8*Math.sqrt(SIZES[k])*scale;
+    for(var i=0;i<dots.length;i++)target(dots[i]);
+  }
+
+  function rr(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function nodeSize(label,sub){
+    ctx.font="600 12px "+BODY;
+    var w=ctx.measureText(label).width;
+    if(sub){ctx.font="400 11px "+BODY;w=Math.max(w,ctx.measureText(sub).width)}
+    return {w:w+22,h:sub?36:24};
+  }
+  function box(cx,cy,s,label,sub,act,a){
+    ctx.globalAlpha=clamp01(a);
+    ctx.fillStyle=rgba(C.surf,1);
+    ctx.strokeStyle=rgba(mixc(C.line,C.org,act),1);
+    ctx.lineWidth=1+act;
+    rr(cx-s.w/2,cy-s.h/2,s.w,s.h,6);ctx.fill();ctx.stroke();
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle=rgba(C.fg,1);ctx.font="600 12px "+BODY;
+    ctx.fillText(label,cx,sub?cy-7:cy);
+    if(sub){ctx.fillStyle=rgba(C.muted,1);ctx.font="400 11px "+BODY;ctx.fillText(sub,cx,cy+8)}
+    ctx.globalAlpha=1;
+  }
+  function ctrl(sx,sy,ex,ey){
+    var dx=ex-sx,dy=ey-sy,l=Math.sqrt(dx*dx+dy*dy)||1,px=-dy/l,py=dx/l;
+    if(py>0){px=-px;py=-py}
+    return [(sx+ex)/2+px*l*.18,(sy+ey)/2+py*l*.18];
+  }
+  function path(sx,sy,ex,ey,u,a){
+    if(u<=0)return;
+    var c=ctrl(sx,sy,ex,ey),n=Math.max(2,Math.ceil(u*22)),i,v,w;
+    ctx.strokeStyle=rgba(C.org,a*.55);ctx.lineWidth=1.25;
+    ctx.beginPath();ctx.moveTo(sx,sy);
+    for(i=1;i<=n;i++){v=u*i/n;w=1-v;ctx.lineTo(w*w*sx+2*w*v*c[0]+v*v*ex,w*w*sy+2*w*v*c[1]+v*v*ey)}
+    ctx.stroke();
+    if(u<1){
+      w=1-u;
+      var hx=w*w*sx+2*w*u*c[0]+u*u*ex,hy=w*w*sy+2*w*u*c[1]+u*u*ey;
+      ctx.fillStyle=rgba(C.org,a*.28);ctx.beginPath();ctx.arc(hx,hy,7,0,6.2832);ctx.fill();
+      ctx.fillStyle=rgba(C.org,a);ctx.beginPath();ctx.arc(hx,hy,3.2,0,6.2832);ctx.fill();
+    }
+  }
+  function toward(ax,ay,bx,by,d){
+    var dx=bx-ax,dy=by-ay,l=Math.sqrt(dx*dx+dy*dy)||1;
+    return [ax+dx/l*d,ay+dy/l*d];
+  }
+
+  function drawQuestion(qT,amt){
+    var wide=W>=620,sy=H*.1,j,k;
+    var rs=nodeSize("Router",wide?"Gemini 3.5":""),ms=nodeSize("Main agent","");
+    var rx=Math.max(rs.w/2+6,W*.12),mx=W-ms.w/2-6;
+    var rG=ss((qT-.3)/.3)*(1-ss((qT-1.6)/.5));
+    var mG=ss((qT-4.2)/.4)*(1-ss((qT-5.6)/.6));
+    for(j=0;j<q.sel.length;j++){
+      k=q.sel[j];
+      var ax=ANCH[k][0]*W,ay=ANCH[k][1]*H,ring=RAD[k]+9;
+      var p1=ss((qT-.5-j*.15)/1.0),p2=ss((qT-3.2-j*.12)/1.0);
+      var s1=[rx+rs.w/2,sy],e1=toward(ax,ay,s1[0],s1[1],ring);
+      path(s1[0],s1[1],e1[0],e1[1],p1,amt*(p1<1?1:.45));
+      var s2=toward(ax,ay,mx,sy,ring);
+      path(s2[0],s2[1],mx,sy+ms.h/2,p2,amt*(p2<1?1:.7));
+    }
+    for(j=0;j<q.sel.length;j++){
+      k=q.sel[j];
+      var cx=ANCH[k][0]*W,cy=ANCH[k][1]*H,rg=RAD[k]+9,g=glow[k];
+      ctx.strokeStyle=rgba(C.org,amt*(.4+.6*g));ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(cx,cy,rg,0,6.2832);ctx.stroke();
+      if(g>.02){
+        for(var r2=0;r2<2;r2++){
+          var f=(qT*1.1+r2*.5)%1;
+          ctx.strokeStyle=rgba(C.org,(1-f)*.5*g);ctx.lineWidth=1.25;
+          ctx.beginPath();ctx.arc(cx,cy,rg+f*30,0,6.2832);ctx.stroke();
+        }
+      }
+      if(wide){
+        ctx.textAlign="center";ctx.textBaseline="alphabetic";
+        ctx.fillStyle=rgba(C.fg,amt);ctx.font="600 11px "+BODY;ctx.fillText("Module agent",cx,cy-rg-17);
+        ctx.fillStyle=rgba(C.muted,amt);ctx.font="400 11px "+BODY;ctx.fillText("Gemini 3.8",cx,cy-rg-5);
+      }
+    }
+    if(qT>4.3&&qT<5.6){
+      var f2=(qT-4.3)/1.3,pad=f2*22;
+      ctx.strokeStyle=rgba(C.org,(1-f2)*.6*amt);ctx.lineWidth=1.25;
+      rr(mx-ms.w/2-pad,sy-ms.h/2-pad,ms.w+pad*2,ms.h+pad*2,6+pad);ctx.stroke();
+    }
+    box(rx,sy,rs,"Router",wide?"Gemini 3.5":"",rG,amt);
+    box(mx,sy,ms,"Main agent","",mG,amt);
+
+    var msg=qT<1.6?q.text:qT<3.2?"Module agents read their tables, docs, and code.":qT<4.4?"The main agent combines the results.":"Answer ready.";
+    if(msg!==q.msg){q.msg=msg;if(note)note.textContent=msg}
+    ctx.textAlign="center";ctx.textBaseline="alphabetic";
+    ctx.font="500 12px "+BODY;ctx.fillStyle=rgba(C.fg,amt);
+    ctx.fillText(msg,W/2,H-10,W-24);
+  }
+
+  function drawTip(k){
+    var ax=ANCH[k][0]*W,ay=ANCH[k][1]*H-RAD[k]-12;
+    var l1=NAMES[k],l2="about "+(counts[k]*25000/1e6).toFixed(1)+"M members";
+    ctx.font="600 12px "+BODY;var w1=ctx.measureText(l1).width;
+    ctx.font="400 12px "+BODY;var w2=ctx.measureText(l2).width;
+    var w=Math.max(w1,w2)+22,h=42;
+    var x=Math.min(W-w-6,Math.max(6,ax-w/2)),y=Math.max(6,ay-h);
+    ctx.fillStyle=rgba(C.surf,1);ctx.strokeStyle=rgba(C.org,.8);ctx.lineWidth=1;
+    rr(x,y,w,h,6);ctx.fill();ctx.stroke();
+    ctx.textAlign="left";ctx.textBaseline="alphabetic";
+    ctx.fillStyle=rgba(C.fg,1);ctx.font="600 12px "+BODY;ctx.fillText(l1,x+11,y+17);
+    ctx.fillStyle=rgba(C.muted,1);ctx.font="400 12px "+BODY;ctx.fillText(l2,x+11,y+33);
+  }
+
+  function frame(now){
+    var dt=reduce?0:Math.min(.05,Math.max(0,(now-last)/1000));
+    last=now;t+=dt;
+    var busy=!reduce,i,k,d;
+    ctx.clearRect(0,0,W,H);
+
+    if(q&&t-q.t0>Q_END)cancelQ();
+    var qT=q?t-q.t0:0,qAmt=q?Math.min(ss(qT/.5),ss((Q_END-qT)/.6)):0;
+    var gl=q?ss((qT-1.6)/.5)*(1-ss((qT-3.0)/.5)):0;
+    var hot=-1;
+    if(ptr&&!q){
+      for(k=0;k<6;k++){
+        var hx=ANCH[k][0]*W-ptr.x,hy=ANCH[k][1]*H-ptr.y;
+        if(Math.sqrt(hx*hx+hy*hy)<RAD[k]+8){hot=k;break}
+      }
+    }
+    var rate=reduce?.35:Math.min(1,dt*8);
+    for(k=0;k<6;k++){
+      var tg=1;
+      if(q)tg=q.on[k]?1:.25;else if(hot>=0)tg=hot===k?1:.28;
+      if(Math.abs(tg-focus[k])>.004){focus[k]+=(tg-focus[k])*rate;if(reduce)busy=true}
+      glow[k]=q&&q.on[k]?gl:0;
+    }
+
+    var lab=1-qAmt;
+    ctx.lineWidth=1;ctx.strokeStyle=rgba(C.line,1);
+    ctx.beginPath();ctx.moveTo(gateX+.5,10);ctx.lineTo(gateX+.5,H-26);ctx.stroke();
+    if(!reduce){
+      var by=(t*70)%(H+90)-70;
+      var y0=Math.max(10,by),y1=Math.min(H-26,by+70);
+      if(y1>y0){
+        var gr=ctx.createLinearGradient(0,by,0,by+70);
+        gr.addColorStop(0,rgba(C.org,0));gr.addColorStop(1,rgba(C.org,.85));
+        ctx.strokeStyle=gr;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(gateX+.5,y0);ctx.lineTo(gateX+.5,y1);ctx.stroke();
+      }
+    }
+    ctx.font="400 12px "+BODY;ctx.textBaseline="alphabetic";ctx.fillStyle=rgba(C.muted,lab);
+    ctx.textAlign="center";ctx.fillText("Attribution rules",gateX,H-10);
+    ctx.textAlign="right";ctx.fillText("Organizations",W-10,H-10);
+    if(W>=500){ctx.textAlign="left";ctx.fillText("Members",10,H-10)}
+
+    ctx.lineCap="round";
+    var R=64,pulling=ptr&&!q&&hot<0;
+    for(i=0;i<dots.length;i++){
+      d=dots[i];
+      var x,y,boost=0;
+      if(d.st===0&&!reduce&&t>=d.t0){
+        d.st=1;d.typ=0;d.t0=t;d.dur=2.4+rand()*1.3;d.tn=0;
+      }
+      if(d.st===0){
+        if(d.vis<1)d.vis=Math.min(1,d.vis+dt*2);
+        x=d.fx0*W+Math.sin(t*.6+d.p0)*2;y=d.fy0*H+Math.cos(t*.5+d.p0*1.3)*2;d.m=0;
+      }else if(d.st===1){
+        var p=(t-d.t0)/d.dur;
+        if(p>=1){d.st=2;d.m=1;d.tn=0}
+        else{
+          var p0x=d.fx0*W,p0y=d.fy0*H,p1x,p1y,p2x,p2y,e=ioc(p);
+          if(d.typ===0){
+            p1x=gateX*.95;p1y=p0y;p2x=gateX+(d.tx-gateX)*.45;p2y=d.ty;
+          }else{
+            var cx=(p0x+d.tx)/2,cy=(p0y+d.ty)/2-d.arc*H;
+            p1x=p0x+(cx-p0x)*.6667;p1y=p0y+(cy-p0y)*.6667;
+            p2x=d.tx+(cx-d.tx)*.6667;p2y=d.ty+(cy-d.ty)*.6667;
+          }
+          x=bz(p0x,p1x,p2x,d.tx,e);y=bz(p0y,p1y,p2y,d.ty,e);
+          if(d.typ===0){
+            d.m=ss((x-gateX+4)/20);
+            boost=Math.max(0,1-Math.abs(x-gateX)/16);
+          }
+          d.tr[d.th*2]=x;d.tr[d.th*2+1]=y;d.th=(d.th+1)%TR;if(d.tn<TR)d.tn++;
+        }
+      }
+      if(d.st>=2){
+        var os=reduce?0:Math.max(.7,scale);
+        x=d.tx+Math.cos(d.p0+t*d.om)*d.amp*os;
+        y=d.ty+Math.sin(d.p0*1.3+t*d.om*.9)*d.amp*os;
+        if(d.st===3){
+          d.vis=1-(t-d.t0)/d.dur;
+          if(d.vis<=0){
+            var nk=pickCluster(-1);d.k=nk;counts[nk]++;target(d);
+            spawn(d,1+Math.random()*1.5,true);
+            continue;
+          }
+        }
+      }
+      d.x=x;d.y=y;
+
+      var wx=0,wy=0;
+      if(pulling&&d.st===2){
+        var dx=x-ptr.x,dy=y-ptr.y,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<R&&dist>.01){var f=(1-dist/R)*12;wx=dx/dist*f;wy=dy/dist*f}
+      }
+      d.ox+=(wx-d.ox)*.18;d.oy+=(wy-d.oy)*.18;
+      if(Math.abs(d.ox)>.05||Math.abs(d.oy)>.05)busy=true;
+
+      var ff=1+(focus[d.k]-1)*d.m,gk=glow[d.k]*d.m;
+      var al=(.62+.38*d.sh)*d.vis*(.22+.78*ff);
+      var tw=Math.min(1,.6*gk+.7*boost);
+      var cr=C.idle[0]+(C.org[0]-C.idle[0])*d.m,cg=C.idle[1]+(C.org[1]-C.idle[1])*d.m,cb=C.idle[2]+(C.org[2]-C.idle[2])*d.m;
+      if(tw>0){cr+=(C.fg[0]-cr)*tw;cg+=(C.fg[1]-cg)*tw;cb+=(C.fg[2]-cb)*tw}
+      var rad=dr*(1+.35*gk+.8*boost);
+
+      if(d.st===1&&d.tn>1){
+        ctx.lineWidth=rad*1.1;
+        for(var j=0;j<d.tn-1;j++){
+          var i0=(d.th-d.tn+j+TR*2)%TR,i1=(i0+1)%TR;
+          ctx.strokeStyle="rgba("+(cr|0)+","+(cg|0)+","+(cb|0)+","+(al*.4*(j+1)/(d.tn-1)).toFixed(3)+")";
+          ctx.beginPath();ctx.moveTo(d.tr[i0*2],d.tr[i0*2+1]);ctx.lineTo(d.tr[i1*2],d.tr[i1*2+1]);ctx.stroke();
+        }
+      }
+      ctx.fillStyle="rgba("+(cr|0)+","+(cg|0)+","+(cb|0)+","+clamp01(al).toFixed(3)+")";
+      ctx.beginPath();ctx.arc(x+d.ox,y+d.oy,rad,0,6.2832);ctx.fill();
+    }
+
+    if(q)drawQuestion(qT,qAmt);
+    else if(hot>=0)drawTip(hot);
+
+    if(!q&&!reduce&&t>=churnAt){churnAt=t+.35+Math.random()*.5;churn()}
+    return busy;
+  }
+
+  function live(){return visible&&!document.hidden}
+  function tick(now){
+    raf=0;
+    if(!live())return;
+    var busy=frame(now);
+    if(busy||ptr)go();
+  }
+  function go(){
+    if(raf)return;
+    if(!last)last=performance.now();
+    raf=requestAnimationFrame(tick);
+  }
+  function wake(){last=performance.now();if(live())go()}
+
+  cv.addEventListener("pointermove",function(e){
+    var r=cv.getBoundingClientRect();
+    ptr={x:e.clientX-r.left,y:e.clientY-r.top};go();
+  });
+  cv.addEventListener("pointerleave",function(){ptr=null;go()});
+  cv.addEventListener("pointercancel",function(){ptr=null;go()});
+
+  if(reduce){
+    if(replay)replay.hidden=true;
+    if(askBtn)askBtn.hidden=true;
+  }
+  if(replay)replay.addEventListener("click",function(){resetAll();go()});
+  if(askBtn)askBtn.addEventListener("click",ask);
+
+  function refresh(){readColors();go()}
+  if(window.matchMedia){
+    var mq=matchMedia("(prefers-color-scheme: dark)");
+    if(mq.addEventListener)mq.addEventListener("change",refresh);
+    else if(mq.addListener)mq.addListener(refresh);
+  }
+  if(window.MutationObserver)new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  if(window.ResizeObserver)new ResizeObserver(function(){layout();go()}).observe(cv);
+  else window.addEventListener("resize",function(){layout();go()});
+  if(window.IntersectionObserver)new IntersectionObserver(function(es){visible=es[0].isIntersecting;wake()},{threshold:0}).observe(cv);
+  document.addEventListener("visibilitychange",wake);
+
+  readColors();
+  layout();
+  resetAll();
+  last=performance.now();
+  go();
+})();
+</script>
+
+</body>
+</html>
